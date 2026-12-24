@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>MiniMax H3 · 正在连接</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#0f1020,#1a1b38);color:#e8e9f5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#20213c;border:1px solid #33355c;border-radius:22px;padding:34px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+h1{font-size:20px;margin-bottom:8px;background:linear-gradient(135deg,#8b9cff,#c06bff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{font-size:12px;color:#9a9cc0;margin-bottom:22px;line-height:1.6}
+.spinner{width:34px;height:34px;border:3px solid #3a3c66;border-top-color:#8b9cff;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.state{font-size:13px;color:#c8cae8;margin-top:6px}
+.err{color:#e0b87a}
+.btn{display:inline-block;margin-top:18px;padding:11px 22px;border-radius:12px;background:linear-gradient(135deg,#6d7cff,#a855f7);color:#fff;font-size:14px;text-decoration:none;font-weight:600}
+.url{font-size:11px;color:#8b8db0;word-break:break-all;margin-top:14px;user-select:all}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>MiniMax H3</h1>
+  <div class="sub">固定入口 · 会自动连接到当前最新地址</div>
+  <div class="spinner" id="sp"></div>
+  <div class="state" id="state">正在获取最新隧道地址…</div>
+  <div id="manual"></div>
+</div>
+<script>
+(function(){
+  var state=document.getElementById('state'), sp=document.getElementById('sp'), manual=document.getElementById('manual');
+  // 每次读取都加时间戳，绕过 CDN 缓存
+  var api='tunnel.json?t='+Date.now();
+  fetch(api,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    var url=(d&&d.url)||'';
+    if(!url){ sp.style.display='none'; state.innerHTML='<span class="err">电脑上的隧道还没启动</span>'; state.className='state err'; return; }
+    state.textContent='已找到最新地址，正在跳转…';
+    var box=document.createElement('div'); box.className='url'; box.textContent=url;
+    var a=document.createElement('a'); a.className='btn'; a.href=url; a.textContent='点此直接进入';
+    manual.appendChild(box); manual.appendChild(a);
+    location.replace(url);
+  }).catch(function(e){
+    sp.style.display='none';
+    state.innerHTML='<span class="err">读取地址失败，请稍后重试</span>';
+    state.className='state err';
+  });
+})();
+</script>
+</body>
+</html>
