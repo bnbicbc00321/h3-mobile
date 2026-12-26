@@ -31,9 +31,19 @@ h1{font-size:20px;margin-bottom:8px;background:linear-gradient(135deg,#8b9cff,#c
 <script>
 (function(){
   var state=document.getElementById('state'), sp=document.getElementById('sp'), manual=document.getElementById('manual');
-  // 每次读取都加时间戳，绕过 CDN 缓存
-  var api='tunnel.json?t='+Date.now();
-  fetch(api,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  // 1) 优先读 GitHub API（缓存仅约 1 分钟，地址更新更快）
+  // 2) 失败时回退到 Pages 上的 tunnel.json（缓存约 10 分钟）
+  var API='https://api.github.com/repos/bnbicbc00321/h3-mobile/contents/tunnel.json?t='+Date.now();
+  var PAGES='tunnel.json?t='+Date.now();
+  function withTimeout(p,ms){ return Promise.race([p, new Promise(function(_,rej){ setTimeout(function(){rej(new Error('timeout'))}, ms||5000); })]); }
+  function loadApi(){
+    return withTimeout(fetch(API,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).then(function(j){
+      var txt=atob((j.content||'').replace(/\s/g,''));
+      return JSON.parse(txt);
+    }), 5000);
+  }
+  function loadPages(){ return withTimeout(fetch(PAGES,{cache:'no-store'}).then(function(r){ return r.json(); }), 6000); }
+  loadApi().catch(function(){ return loadPages(); }).then(function(d){
     var url=(d&&d.url)||'';
     var alt=(d&&d.alt)||'';
     if(!url&&alt){ url=alt; alt=''; }
