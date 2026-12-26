@@ -45,7 +45,7 @@ h1{font-size:20px;margin-bottom:8px;background:linear-gradient(135deg,#8b9cff,#c
     if(alt){
       var b=document.createElement('a'); b.className='btn alt'; b.href=alt; b.textContent='备用线路（较慢）';
       manual.appendChild(b);
-      var tip=document.createElement('div'); tip.className='tip'; tip.textContent='直连需要手机支持 IPv6（4G/5G 流量一般都可以）。如果直连打不开，返回本页点「备用线路」。';
+      var tip=document.createElement('div'); tip.className='tip'; tip.textContent='主线路为国内隧道，若打不开，返回本页点「备用线路」。';
       manual.appendChild(tip);
     }
     // 稍等片刻跳转，让备用线路按钮来得及显示
